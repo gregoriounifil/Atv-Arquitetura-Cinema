@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cine Noir · Horários</title>
+    <link rel="preload" href="/fonts/league-gothic-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/cine-noir.css">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="masthead">
+    <div class="wrap">
+        <a class="wordmark" href="/index.html" aria-label="Cine Noir, início">Cine <b>Noir</b></a>
+        <nav aria-label="Principal"><a href="/index.html">Em cartaz</a></nav>
+    </div>
+</header>
+
+<main>
+    <div class="wrap">
+        <ol class="reel" aria-label="Etapas da compra">
+            <li class="done"><a href="/index.html"><span>1</span>Filme</a></li>
+            <li aria-current="step"><span>2</span>Sessão</li>
+            <li><span>3</span>Poltronas</li>
+            <li><span>4</span>Pagamento</li>
+        </ol>
+        <div id="resume"></div>
+
+        <div id="conteudo" aria-live="polite">
+            <div class="film-hero">
+                <div class="poster skeleton"></div>
+                <div>
+                    <div class="skeleton" style="height: 80px; width: 70%;"></div>
+                    <div class="skeleton" style="height: 20px; width: 40%; margin-top: 20px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="site-foot">
+    <div class="wrap">
+        <span>Cine Noir · trabalho acadêmico de Arquitetura de Software. Pôsteres: Wikipedia, uso acadêmico.</span>
+        <span><a href="/admin.html">Administração</a></span>
+    </div>
+</footer>
+
+<script type="module" src="/js/cine/filme.js"></script>
+</body>
+</html>

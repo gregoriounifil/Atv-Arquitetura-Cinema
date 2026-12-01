@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cine Noir · Administração</title>
+    <link rel="preload" href="/fonts/league-gothic-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/cine-noir.css">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="masthead">
+    <div class="wrap">
+        <a class="wordmark" href="/index.html" aria-label="Cine Noir, início">Cine <b>Noir</b></a>
+        <nav aria-label="Principal">
+            <a href="/index.html">Em cartaz</a>
+            <a href="/admin.html" aria-current="page">Administração</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="wrap">
+        <div class="section-head" style="margin-top:44px">
+            <h1 class="display display-l">Administração</h1>
+            <p class="meta">Catálogo de filmes, salas e programação de sessões.</p>
+        </div>
+
+        <div class="admin-tabs" role="tablist" aria-label="Seções da administração">
+            <button role="tab" id="tab-filmes" aria-controls="painel-filmes" aria-selected="true">Filmes</button>
+            <button role="tab" id="tab-salas" aria-controls="painel-salas" aria-selected="false" tabindex="-1">Salas</button>
+            <button role="tab" id="tab-sessoes" aria-controls="painel-sessoes" aria-selected="false" tabindex="-1">Sessões</button>
+            <button role="tab" id="tab-demo" aria-controls="painel-demo" aria-selected="false" tabindex="-1">Programação de demonstração</button>
+        </div>
+
+        <!-- Filmes -->
+        <section role="tabpanel" id="painel-filmes" aria-labelledby="tab-filmes">
+            <div class="admin-grid">
+                <form class="panel" id="form-filme" novalidate>
+                    <h2 class="panel-title">Novo filme</h2>
+                    <p class="meta" style="margin:0 0 16px">O pôster aparece quando o título bate com um dos pôsteres do projeto.</p>
+                    <div class="field"><label for="f-titulo">Título</label><input id="f-titulo" name="titulo" required list="titulos-sugeridos" autocomplete="off"><span class="field-error"></span></div>
+                    <datalist id="titulos-sugeridos"></datalist>
+                    <div class="form-grid">
+                        <div class="field"><label for="f-duracao">Duração (min)</label><input id="f-duracao" name="duracaoMinutos" type="number" min="1" max="600" required><span class="field-error"></span></div>
+                        <div class="field"><label for="f-class">Classificação</label>
+                            <select id="f-class" name="classificacao" required>
+                                <option value="LIVRE">Livre</option><option value="DEZ_ANOS">10 anos</option><option value="DOZE_ANOS">12 anos</option>
+                                <option value="QUATORZE_ANOS">14 anos</option><option value="DEZESSEIS_ANOS">16 anos</option><option value="DEZOITO_ANOS">18 anos</option>
+                            </select><span class="field-error"></span></div>
+                    </div>
+                    <div class="form-msg"></div>
+                    <button class="btn btn-primary btn-block" type="submit">Cadastrar filme</button>
+                </form>
+                <div class="table-wrap"><table class="table" aria-label="Filmes cadastrados"><thead><tr><th></th><th>Título</th><th>Classif.</th><th class="num">Duração</th><th></th></tr></thead><tbody id="lista-filmes"></tbody></table></div>
+            </div>
+        </section>
+
+        <!-- Salas -->
+        <section role="tabpanel" id="painel-salas" aria-labelledby="tab-salas" hidden>
+            <div class="admin-grid">
+                <form class="panel" id="form-sala" novalidate>
+                    <h2 class="panel-title">Nova sala</h2>
+                    <p class="meta" style="margin:0 0 16px">O mapa de poltronas é montado a partir da capacidade.</p>
+                    <div class="field"><label for="s-nome">Nome</label><input id="s-nome" name="nome" required placeholder="Sala 4 · Roxy"><span class="field-error"></span></div>
+                    <div class="field"><label for="s-cap">Capacidade</label><input id="s-cap" name="capacidade" type="number" min="1" max="500" required><span class="field-error"></span></div>
+                    <div class="form-msg"></div>
+                    <button class="btn btn-primary btn-block" type="submit">Cadastrar sala</button>
+                </form>
+                <div class="table-wrap"><table class="table" aria-label="Salas cadastradas"><thead><tr><th>Nome</th><th class="num">Capacidade</th></tr></thead><tbody id="lista-salas"></tbody></table></div>
+            </div>
+        </section>
+
+        <!-- Sessoes -->
+        <section role="tabpanel" id="painel-sessoes" aria-labelledby="tab-sessoes" hidden>
+            <div class="admin-grid">
+                <form class="panel" id="form-sessao" novalidate>
+                    <h2 class="panel-title">Programar sessão</h2>
+                    <p class="meta" style="margin:0 0 16px">O fim é calculado pela duração do filme. Duas sessões não podem se sobrepor na mesma sala.</p>
+                    <div class="field"><label for="x-filme">Filme</label><select id="x-filme" name="filmeId" required></select><span class="field-error"></span></div>
+                    <div class="field"><label for="x-sala">Sala</label><select id="x-sala" name="salaId" required></select><span class="field-error"></span></div>
+                    <div class="form-grid">
+                        <div class="field"><label for="x-inicio">Início</label><input id="x-inicio" name="inicio" type="datetime-local" required><span class="field-error"></span></div>
+                        <div class="field"><label for="x-preco">Preço da inteira (R$)</label><input id="x-preco" name="precoBase" type="number" min="0.01" step="0.01" required value="32.00"><span class="field-error"></span></div>
+                    </div>
+                    <div class="form-msg"></div>
+                    <button class="btn btn-primary btn-block" type="submit">Programar sessão</button>
+                </form>
+                <div>
+                    <div class="field" style="max-width:360px;margin-bottom:18px"><label for="x-filtro">Sessões do filme</label><select id="x-filtro"></select></div>
+                    <div class="table-wrap"><table class="table" aria-label="Sessões do filme"><thead><tr><th>Dia</th><th>Início</th><th>Fim</th><th>Sala</th><th class="num">Inteira</th><th></th></tr></thead><tbody id="lista-sessoes"></tbody></table></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Demonstracao -->
+        <section role="tabpanel" id="painel-demo" aria-labelledby="tab-demo" hidden>
+            <div class="admin-grid">
+                <div class="panel">
+                    <h2 class="panel-title">Carregar programação</h2>
+                    <p class="meta" style="margin:0 0 16px">Cadastra os filmes em cartaz com pôster, três salas e sessões para os próximos 7 dias, a partir de hoje. Pode rodar mais de uma vez: o que já existe é mantido.</p>
+                    <button class="btn btn-primary btn-block" type="button" id="btn-seed">Carregar programação</button>
+                    <pre class="seed-log" id="seed-log" hidden></pre>
+                </div>
+                <div>
+                    <h2 class="display display-s" style="margin-bottom:12px">O que entra</h2>
+                    <div class="bill" id="demo-filmes"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer class="site-foot">
+    <div class="wrap">
+        <span>Cine Noir · trabalho acadêmico de Arquitetura de Software.</span>
+        <span><a href="/pagamentos/sandbox">Sandbox de pagamentos</a> · <a href="/swagger-ui.html">API</a></span>
+    </div>
+</footer>
+
+<script type="module" src="/js/cine/admin.js"></script>
+</body>
+</html>

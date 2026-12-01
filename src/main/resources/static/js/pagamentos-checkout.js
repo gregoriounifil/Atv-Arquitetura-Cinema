@@ -12,7 +12,6 @@
     // Elements
     const timerPill = document.getElementById('timer-pill');
     const timerText = document.getElementById('timer-text');
-    const countdownBar = document.getElementById('countdown-bar-fill');
     const statusBadge = document.getElementById('summary-status-badge');
 
     const formSection = document.getElementById('checkout-form-section');
@@ -52,30 +51,26 @@
         return `${min}:${sec}`;
     }
 
+    // Relogio estilo "film leader": o mostrador gira com o tempo restante.
+    const timerNum = document.getElementById('timer-num');
+
     function atualizarTimerVisual() {
         if (!timerPill || !timerText) return;
+        const pintar = (fracao, numero, texto, classe) => {
+            timerPill.style.setProperty('--p', fracao.toFixed(4));
+            if (timerNum) timerNum.textContent = numero;
+            timerText.textContent = texto;
+            timerPill.className = `leader${classe ? ` ${classe}` : ''}`;
+        };
 
-        if (statusAtual === 'APROVADO') {
-            timerPill.className = 'timer-pill done';
-            timerText.textContent = 'Pago';
-            if (countdownBar) countdownBar.style.width = '100%';
-            return;
-        }
-
+        if (statusAtual === 'APROVADO') { pintar(1, 'OK', 'Pago', ''); return; }
         if (statusAtual === 'EXPIRADO' || statusAtual === 'RECUSADO' || segundosRestantes <= 0) {
-            timerPill.className = 'timer-pill expired';
-            timerText.textContent = statusAtual === 'RECUSADO' ? 'Encerrado' : '00:00 Expirado';
-            if (countdownBar) countdownBar.style.width = '0%';
+            pintar(0, 0, statusAtual === 'RECUSADO' ? 'Encerrado' : 'Expirado', 'is-over');
             return;
         }
-
-        timerText.textContent = formatarTempo(segundosRestantes);
-        const pct = Math.min(100, Math.max(0, (segundosRestantes / totalSegundosJanela) * 100));
-        if (countdownBar) {
-            countdownBar.style.width = `${pct}%`;
-            countdownBar.classList.toggle('warning', segundosRestantes <= 120);
-        }
-        timerPill.className = segundosRestantes <= 120 ? 'timer-pill warning' : 'timer-pill';
+        const fracao = Math.min(1, Math.max(0, segundosRestantes / totalSegundosJanela));
+        pintar(fracao, Math.ceil(segundosRestantes / 60), formatarTempo(segundosRestantes),
+            segundosRestantes <= 120 ? 'is-warning' : '');
     }
 
     function iniciarContagemRegressiva() {
@@ -248,20 +243,19 @@
 
         if (submitCardBtn) {
             submitCardBtn.innerHTML = ativo
-                ? '<span class="spinner"></span> Processando no gateway...'
-                : 'Finalizar Pagamento';
+                ? '<span class="spinner"></span> Processando…'
+                : 'Finalizar pagamento';
         }
         if (submitPixBtn) {
             submitPixBtn.innerHTML = ativo
-                ? '<span class="spinner"></span> Confirmando PIX...'
-                : 'Confirmar Pagamento PIX';
+                ? '<span class="spinner"></span> Confirmando Pix…'
+                : 'Confirmar pagamento Pix';
         }
     }
 
     function atualizarStatusBadge(novoStatus) {
         if (!statusBadge) return;
         statusBadge.textContent = novoStatus;
-        statusBadge.className = `status-badge status-${novoStatus}`;
     }
 
     function aplicarEstadoTerminal(data) {

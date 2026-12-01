@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cine Noir · Pagamento</title>
+    <link rel="preload" href="/fonts/league-gothic-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/cine-noir.css">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="masthead">
+    <div class="wrap">
+        <a class="wordmark" href="/index.html" aria-label="Cine Noir, início">Cine <b>Noir</b></a>
+        <nav aria-label="Principal"><a href="/index.html">Em cartaz</a></nav>
+    </div>
+</header>
+
+<main>
+    <div class="wrap">
+        <ol class="reel" aria-label="Etapas da compra">
+            <li class="done"><a href="/index.html"><span>1</span>Filme</a></li>
+            <li class="done"><a id="reel-sessao" href="/index.html"><span>2</span>Sessão</a></li>
+            <li class="done"><a id="reel-poltronas" href="/index.html"><span>3</span>Poltronas</a></li>
+            <li aria-current="step"><span>4</span>Pagamento</li>
+        </ol>
+
+        <div id="conteudo" aria-live="polite">
+            <div class="checkout"><div class="panel skeleton" style="height: 460px"></div><div class="panel skeleton" style="height: 360px"></div></div>
+        </div>
+    </div>
+</main>
+
+<footer class="site-foot">
+    <div class="wrap">
+        <span>Cine Noir · trabalho acadêmico de Arquitetura de Software. Pagamentos simulados, nenhum valor é cobrado.</span>
+        <span><a href="/admin.html">Administração</a></span>
+    </div>
+</footer>
+
+<script type="module" src="/js/cine/pedido.js"></script>
+</body>
+</html>

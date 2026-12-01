@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cine Noir · Em cartaz</title>
+    <meta name="description" content="Filmes em cartaz, horários e compra de ingressos no Cine Noir.">
+    <link rel="preload" href="/fonts/league-gothic-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/cine-noir.css">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<!--
+THESIS: um cinema de rua noir dos anos 40 onde a compra e uma sequencia de cartelas, nao um marketplace de cards.
+OWN-WORLD: preto carvao, prata de gelatina, grao de pelicula, persiana de luz; posteres em P&B que acendem a cor ao foco; um unico vermelho para a acao e para o que e seu; League Gothic de creditos, Courier de bilheteria.
+STORY: o cliente ve o que passa hoje, escolhe o horario, marca as poltronas, paga uma vez e recebe o ingresso destacavel.
+FIRST VIEWPORT: "Em cartaz" em letreiro gigante a esquerda; a direita o filme da proxima sessao com poster aceso e o botao vermelho Escolher poltronas.
+FORM: direcao fixada pelo usuario (Noir anos 40).
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+-->
+<header class="masthead">
+    <div class="wrap">
+        <a class="wordmark" href="/index.html" aria-label="Cine Noir, início">Cine <b>Noir</b></a>
+        <nav aria-label="Principal">
+            <a href="/index.html" aria-current="page">Em cartaz</a>
+        </nav>
+    </div>
+</header>
+
+<main class="blinds">
+    <div class="wrap">
+        <div id="resume"></div>
+
+        <section class="feature" aria-labelledby="titulo-cartaz">
+            <div class="feature-copy">
+                <p class="marquee-date" id="semana">&nbsp;</p>
+                <h1 class="display display-xl" id="titulo-cartaz">Em cartaz</h1>
+                <p class="lede">Escolha o filme, o horário e as poltronas. A reserva segura seus lugares por 10 minutos enquanto você paga.</p>
+            </div>
+            <div id="destaque" aria-live="polite">
+                <div class="feature-film">
+                    <div class="poster skeleton"></div>
+                    <div class="feature-film-info">
+                        <div class="skeleton" style="height: 38px; width: 80%;"></div>
+                        <div class="skeleton" style="height: 18px; width: 50%;"></div>
+                        <div class="skeleton" style="height: 48px; width: 70%;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="titulo-filmes">
+            <div class="section-head">
+                <h2 class="display display-m" id="titulo-filmes">Todos os filmes</h2>
+            </div>
+            <div id="filmes" class="bill" aria-busy="true">
+                <div class="bill-item"><div class="poster skeleton"></div></div>
+                <div class="bill-item"><div class="poster skeleton"></div></div>
+                <div class="bill-item"><div class="poster skeleton"></div></div>
+                <div class="bill-item"><div class="poster skeleton"></div></div>
+                <div class="bill-item"><div class="poster skeleton"></div></div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer class="site-foot">
+    <div class="wrap">
+        <span>Cine Noir · trabalho acadêmico de Arquitetura de Software. Pôsteres: Wikipedia, uso acadêmico.</span>
+        <span><a href="/admin.html">Administração</a> · <a href="/pagamentos/sandbox">Sandbox de pagamentos</a> · <a href="/swagger-ui.html">API</a></span>
+    </div>
+</footer>
+
+<script type="module" src="/js/cine/cartaz.js"></script>
+</body>
+</html>
