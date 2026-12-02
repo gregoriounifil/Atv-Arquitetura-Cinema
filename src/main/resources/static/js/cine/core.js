@@ -62,6 +62,7 @@ export const Api = {
     sessoesDoFilme: (filmeId) => api(`/api/v1/sessoes?filmeId=${encodeURIComponent(filmeId)}`),
     reservar: (dados) => api('/api/v1/reservas', { method: 'POST', body: dados }),
     reserva: (id) => api(`/api/v1/reservas/${id}`),
+    assentosOcupados: (sessaoId) => api(`/api/v1/reservas/sessoes/${sessaoId}/assentos-ocupados`),
     pagamentoDaReserva: (reservaId) => api(`/api/v1/pagamentos/reserva/${reservaId}`),
     pagamento: (id) => api(`/api/v1/pagamentos/${id}`),
     processar: (id, dados) => api(`/api/v1/pagamentos/${id}/processar`, { method: 'POST', body: dados }),
@@ -143,7 +144,6 @@ export function posterHtml(filme, { lit = false, eager = false } = {}) {
 
 const K_CLIENTE = 'cine.clienteId';
 const K_PEDIDO = 'cine.pedido';
-const K_TOMADAS = 'cine.tomadas';
 
 function ler(chave, padrao) {
     try { const v = localStorage.getItem(chave); return v ? JSON.parse(v) : padrao; } catch (_) { return padrao; }
@@ -167,22 +167,6 @@ export const Pedido = {
     atual: () => ler(K_PEDIDO, null),
     salvar: (p) => gravar(K_PEDIDO, p),
     limpar: () => { try { localStorage.removeItem(K_PEDIDO); } catch (_) { /* ignora */ } }
-};
-
-// Poltronas que o servidor recusou (409) porque outra pessoa reservou.
-// Ficam marcadas por 10 minutos, que e a janela de uma reserva pendente.
-export const Tomadas = {
-    daSessao(sessaoId) {
-        const todas = ler(K_TOMADAS, {});
-        const agora = Date.now();
-        const vivas = Object.fromEntries(Object.entries(todas[sessaoId] || {}).filter(([, ts]) => agora - ts < 10 * 60 * 1000));
-        return new Set(Object.keys(vivas));
-    },
-    marcar(sessaoId, rotulo) {
-        const todas = ler(K_TOMADAS, {});
-        todas[sessaoId] = { ...(todas[sessaoId] || {}), [rotulo]: Date.now() };
-        gravar(K_TOMADAS, todas);
-    }
 };
 
 // ---------------------------------------------------------------- Identificadores
@@ -236,6 +220,25 @@ export function layoutSala(capacidade) {
         i += 1;
     }
     return fileiras;
+}
+
+// Converte os UUIDs de assentos ocupados retornados pela API nos rotulos (A1, B2...) da sala.
+export function mapearAssentosOcupados(salaId, capacidade, ocupadosApi) {
+    const porId = new Map();
+    for (const item of ocupadosApi || []) {
+        const id = typeof item === 'string' ? item : item?.assentoId;
+        if (!id) continue;
+        porId.set(String(id).toLowerCase(), typeof item === 'string' ? 'OCUPADA' : (item.status || 'OCUPADA'));
+    }
+    const ocupados = new Map();
+    if (!porId.size) return ocupados;
+    for (const fileira of layoutSala(capacidade)) {
+        for (const rotulo of fileira.poltronas) {
+            const status = porId.get(assentoId(salaId, rotulo));
+            if (status) ocupados.set(rotulo, status);
+        }
+    }
+    return ocupados;
 }
 
 // ---------------------------------------------------------------- UI
