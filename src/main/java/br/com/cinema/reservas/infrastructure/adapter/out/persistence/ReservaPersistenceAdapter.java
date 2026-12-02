@@ -3,9 +3,11 @@ package br.com.cinema.reservas.infrastructure.adapter.out.persistence;
 import br.com.cinema.reservas.application.port.out.ReservaRepositoryPort;
 import br.com.cinema.reservas.domain.Reserva;
 import br.com.cinema.reservas.domain.ReservaDomainException;
+import br.com.cinema.reservas.domain.StatusReserva;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,6 +17,9 @@ import java.util.UUID;
  */
 @Component
 public class ReservaPersistenceAdapter implements ReservaRepositoryPort {
+
+    private static final List<StatusReserva> STATUS_ATIVOS =
+            List.of(StatusReserva.PENDENTE, StatusReserva.CONFIRMADA);
 
     private final SpringDataReservaRepository repository;
 
@@ -37,6 +42,13 @@ public class ReservaPersistenceAdapter implements ReservaRepositoryPort {
     @Override
     public Optional<Reserva> buscarPorId(UUID reservaId) {
         return repository.findById(reservaId).map(ReservaPersistenceAdapter::paraDominio);
+    }
+
+    @Override
+    public List<Reserva> buscarAtivasPorSessao(UUID sessaoId) {
+        return repository.findBySessaoIdAndStatusIn(sessaoId, STATUS_ATIVOS).stream()
+                .map(ReservaPersistenceAdapter::paraDominio)
+                .toList();
     }
 
     private static ReservaJpaEntity paraEntidade(Reserva r) {
