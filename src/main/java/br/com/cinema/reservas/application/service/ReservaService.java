@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -51,6 +52,12 @@ public class ReservaService implements ReservarAssentoUseCase, DesfechoPagamento
         return repositorio.buscarPorId(reservaId)
                 .orElseThrow(() -> new ReservaDomainException(
                         "Reserva nao encontrada: [%s].".formatted(reservaId)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Reserva> listarAtivasPorSessao(UUID sessaoId) {
+        return repositorio.buscarAtivasPorSessao(sessaoId);
     }
 
     @Override
