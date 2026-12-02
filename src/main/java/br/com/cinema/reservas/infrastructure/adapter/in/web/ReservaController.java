@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -54,6 +55,13 @@ public class ReservaController {
         }
     }
 
+    public record AssentoOcupadoResponse(UUID assentoId, StatusReserva status) {
+
+        static AssentoOcupadoResponse de(Reserva r) {
+            return new AssentoOcupadoResponse(r.getAssentoId(), r.getStatus());
+        }
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Reserva um assento e publica o AssentoReservadoEvent")
@@ -66,6 +74,14 @@ public class ReservaController {
     @Operation(summary = "Consulta o estado atual de uma reserva")
     public ReservaResponse consultar(@PathVariable UUID reservaId) {
         return ReservaResponse.de(useCase.consultar(reservaId));
+    }
+
+    @GetMapping("/sessoes/{sessaoId}/assentos-ocupados")
+    @Operation(summary = "Lista os assentos ocupados (pendentes ou confirmados) de uma sessao")
+    public List<AssentoOcupadoResponse> listarAssentosOcupados(@PathVariable UUID sessaoId) {
+        return useCase.listarAtivasPorSessao(sessaoId).stream()
+                .map(AssentoOcupadoResponse::de)
+                .toList();
     }
 
     @ExceptionHandler(ReservaDomainException.class)
