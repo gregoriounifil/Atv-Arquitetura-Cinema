@@ -99,6 +99,7 @@ que tinha FK para `reservas`.
 |---|---|---|
 | `POST` | `/api/v1/reservas` | Abre a reserva e publica `AssentoReservadoEvent` |
 | `GET` | `/api/v1/reservas/{id}` | Consulta o estado atual |
+| `GET` | `/api/v1/reservas/sessoes/{sessaoId}/assentos-ocupados` | Lista os assentos ocupados (`PENDENTE` ou `CONFIRMADA`) de uma sessão |
 
 ---
 
