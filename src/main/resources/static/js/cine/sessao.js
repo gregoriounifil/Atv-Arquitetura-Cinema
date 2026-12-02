@@ -1,13 +1,14 @@
 import {
     Api, esc, brl, dataLonga, duracao, badgeClassificacao, notice, params, clienteId, assentoId, layoutSala,
-    Pedido, Tomadas, LIMITE_POLTRONAS, FATOR_MEIA, segundosRestantesPedido, mmss
+    mapearAssentosOcupados, Pedido, LIMITE_POLTRONAS, FATOR_MEIA, segundosRestantesPedido, mmss
 } from './core.js';
 
 const elConteudo = document.getElementById('conteudo');
 const sessaoId = params().get('id');
 
 let sessao, filme, sala;
-let tomadas = new Set();
+// rotulo -> status ('PENDENTE' | 'CONFIRMADA') carregado do servidor
+let ocupadas = new Map();
 // rotulo -> { tipo, reservaId?, expiraEm?, valor? }
 const selecao = new Map();
 let enviando = false;
@@ -73,13 +74,50 @@ function atualizarPoltronas() {
     document.querySelectorAll('.seat-grid .seat').forEach((btn) => {
         const rot = btn.dataset.rotulo;
         const item = selecao.get(rot);
-        const ocupada = tomadas.has(rot) && !item;
+        const ocupada = ocupadas.has(rot) && !item?.reservaId;
         btn.dataset.state = ocupada ? 'taken' : item?.reservaId ? 'held' : '';
         btn.setAttribute('aria-pressed', item ? 'true' : 'false');
         btn.disabled = ocupada;
         const estado = ocupada ? 'ocupada' : item?.reservaId ? 'reservada por você' : item ? 'selecionada' : 'livre';
         btn.setAttribute('aria-label', `Poltrona ${rot}, ${estado}`);
     });
+}
+
+async function carregarOcupadas() {
+    const lista = await Api.assentosOcupados(sessao.id);
+    return mapearAssentosOcupados(sala.id, sala.capacidade, lista);
+}
+
+async function sincronizarOcupacao() {
+    if (enviando || !sessao || !sala) return;
+    try {
+        ocupadas = await carregarOcupadas();
+    } catch (_) {
+        return; // falha transitoria durante sincronizacao em segundo plano
+    }
+    const perdidas = [];
+    let mudouPedido = false;
+    for (const [rot, it] of selecao) {
+        if (it.reservaId) {
+            const status = ocupadas.get(rot);
+            if (!status || status === 'CONFIRMADA') {
+                selecao.delete(rot);
+                mudouPedido = true;
+            }
+        } else if (ocupadas.has(rot)) {
+            selecao.delete(rot);
+            perdidas.push(rot);
+        }
+    }
+    if (mudouPedido) salvarPedido();
+    atualizarPoltronas();
+    if (perdidas.length || mudouPedido) renderResumo();
+    if (perdidas.length) {
+        const lista = perdidas.join(', ');
+        aviso(notice(
+            `${perdidas.length === 1 ? `A poltrona ${lista} acabou de ser ocupada` : `As poltronas ${lista} acabaram de ser ocupadas`} por outro cliente. Escolha outra no mapa.`
+        ));
+    }
 }
 
 function resumo() {
@@ -158,6 +196,7 @@ function salvarPedido() {
     const itens = [...selecao.entries()].filter(([, it]) => it.reservaId).map(([rot, it]) => ({
         rotulo: rot, assentoId: assentoId(sala.id, rot), tipo: it.tipo, valor: it.valor, reservaId: it.reservaId, expiraEm: it.expiraEm
     }));
+    if (!itens.length) { Pedido.limpar(); return; }
     Pedido.salvar({
         sessaoId: sessao.id, filmeId: filme.id, filmeTitulo: filme.titulo, classificacao: filme.classificacao,
         salaNome: sala.nome, inicio: sessao.inicio, itens
@@ -181,17 +220,17 @@ async function reservar() {
             const r = await Api.reservar({ sessaoId: sessao.id, assentoId: assentoId(sala.id, rot), clienteId: clienteId(), valor });
             Object.assign(it, { reservaId: r.id, expiraEm: r.expiraEm, valor: Number(r.valor) });
         } catch (e) {
-            if (e.status === 409) { recusadas.push(rot); Tomadas.marcar(sessao.id, rot); }
+            if (e.status === 409) { recusadas.push(rot); ocupadas.set(rot, 'OCUPADA'); }
             else { erro = e; break; }
         }
     }
     recusadas.forEach((rot) => selecao.delete(rot));
-    tomadas = Tomadas.daSessao(sessao.id);
     salvarPedido();
     enviando = false;
 
     if (!erro && !recusadas.length) { location.href = '/pedido.html'; return; }
 
+    try { ocupadas = await carregarOcupadas(); } catch (_) { /* mantem marcacoes do 409 */ }
     atualizarPoltronas();
     renderResumo();
     const reservadas = [...selecao.values()].filter((i) => i.reservaId).length;
@@ -207,9 +246,14 @@ async function reservar() {
 
 async function iniciar() {
     if (!sessaoId) { renderErro('Nenhuma sessão foi informada no endereço.'); return; }
+    let ocupadosApi;
     try {
         sessao = await Api.sessao(sessaoId);
-        [filme, sala] = await Promise.all([Api.filme(sessao.filmeId), Api.sala(sessao.salaId)]);
+        [filme, sala, ocupadosApi] = await Promise.all([
+            Api.filme(sessao.filmeId),
+            Api.sala(sessao.salaId),
+            Api.assentosOcupados(sessao.id)
+        ]);
     } catch (e) {
         renderErro(e.status === 404 ? 'Esta sessão não existe mais.' : `Não foi possível carregar a sessão. ${esc(e.message)}`);
         return;
@@ -223,7 +267,7 @@ async function iniciar() {
     }
 
     const outro = await carregarPedidoDaSessao();
-    tomadas = Tomadas.daSessao(sessao.id);
+    ocupadas = mapearAssentosOcupados(sala.id, sala.capacidade, ocupadosApi);
 
     if (outro) {
         elConteudo.innerHTML = cabecalho() + notice(
@@ -253,6 +297,10 @@ async function iniciar() {
         const rem = e.target.closest('[data-remover]');
         if (rem) alternar(rem.dataset.remover);
     });
+
+    window.addEventListener('pageshow', (e) => { if (e.persisted) sincronizarOcupacao(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizarOcupacao(); });
+    setInterval(() => { if (!document.hidden) sincronizarOcupacao(); }, 10000);
 }
 
 iniciar();
