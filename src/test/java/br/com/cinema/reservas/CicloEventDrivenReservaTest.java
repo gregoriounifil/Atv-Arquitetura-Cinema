@@ -99,4 +99,43 @@ class CicloEventDrivenReservaTest {
                 .isInstanceOf(ReservaDomainException.class)
                 .hasMessageContaining("ja esta reservado");
     }
+
+    @Test
+    @DisplayName("Lista apenas assentos com reserva PENDENTE ou CONFIRMADA da sessao informada")
+    void deveListarApenasReservasAtivasDaSessao() {
+        UUID sessaoAlvo = UUID.randomUUID();
+        UUID outraSessao = UUID.randomUUID();
+        UUID assentoPendente = UUID.randomUUID();
+        UUID assentoConfirmado = UUID.randomUUID();
+        UUID assentoRecusado = UUID.randomUUID();
+        UUID assentoExpirado = UUID.randomUUID();
+        UUID assentoOutraSessao = UUID.randomUUID();
+
+        Reserva pendente = useCase.reservar(sessaoAlvo, assentoPendente, UUID.randomUUID(), new BigDecimal("32.50"));
+
+        Reserva confirmada = useCase.reservar(sessaoAlvo, assentoConfirmado, UUID.randomUUID(), new BigDecimal("32.50"));
+        listener.onAprovado(new PagamentoAprovadoEvent(UUID.randomUUID(), confirmada.getId(),
+                sessaoAlvo, assentoConfirmado, "AUTH-OK", Instant.now()));
+
+        Reserva recusada = useCase.reservar(sessaoAlvo, assentoRecusado, UUID.randomUUID(), new BigDecimal("32.50"));
+        listener.onRecusado(new PagamentoRecusadoEvent(UUID.randomUUID(), recusada.getId(),
+                sessaoAlvo, assentoRecusado, "Cartao recusado", Instant.now()));
+
+        Reserva expirada = useCase.reservar(sessaoAlvo, assentoExpirado, UUID.randomUUID(), new BigDecimal("32.50"));
+        listener.onExpirado(new PagamentoExpiradoEvent(UUID.randomUUID(), expirada.getId(),
+                sessaoAlvo, assentoExpirado, Instant.now()));
+
+        Reserva emOutraSessao = useCase.reservar(outraSessao, assentoOutraSessao, UUID.randomUUID(), new BigDecimal("32.50"));
+        listener.onAprovado(new PagamentoAprovadoEvent(UUID.randomUUID(), emOutraSessao.getId(),
+                outraSessao, assentoOutraSessao, "AUTH-OUTRA", Instant.now()));
+
+        var ativas = useCase.listarAtivasPorSessao(sessaoAlvo);
+
+        assertThat(ativas)
+                .extracting(Reserva::getId, Reserva::getAssentoId, Reserva::getStatus)
+                .containsExactlyInAnyOrder(
+                        org.assertj.core.groups.Tuple.tuple(pendente.getId(), assentoPendente, StatusReserva.PENDENTE),
+                        org.assertj.core.groups.Tuple.tuple(confirmada.getId(), assentoConfirmado, StatusReserva.CONFIRMADA)
+                );
+    }
 }
